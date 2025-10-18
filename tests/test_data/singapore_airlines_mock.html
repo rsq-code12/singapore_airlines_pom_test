@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Singapore Airlines - Mock Test Page</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header { background: #003366; color: white; padding: 20px; }
+        .section { margin: 20px 0; padding: 20px; border: 1px solid #ddd; }
+        button { background: #003366; color: white; padding: 10px 20px; border: none; cursor: pointer; margin: 5px; }
+        input, select { padding: 8px; margin: 5px; border: 1px solid #ccc; }
+        .form-group { margin: 10px 0; }
+        label { display: inline-block; width: 150px; }
+        .flight-result { border: 1px solid #ccc; padding: 15px; margin: 10px 0; }
+        .seat { display: inline-block; width: 30px; height: 30px; border: 1px solid #ccc; margin: 2px; text-align: center; line-height: 30px; cursor: pointer; }
+        .seat.available { background: #90EE90; }
+        .seat.selected { background: #FFD700; }
+        .meal-option { border: 1px solid #ccc; padding: 10px; margin: 5px; display: inline-block; width: 200px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <div class="header">
+            <h1>Singapore Airlines</h1>
+            <nav>
+                <button id="book-tab">Book</button>
+                <button id="manage-tab">Manage</button>
+                <button id="checkin-tab">Check-in</button>
+                <button id="krisflyer-tab">KrisFlyer</button>
+            </nav>
+        </div>
+
+        <!-- Home Page Section -->
+        <div class="section" id="home-section">
+            <h2>Book Your Flight</h2>
+            <form id="flight-search-form">
+                <div class="form-group">
+                    <label>From:</label>
+                    <select id="origin" name="origin">
+                        <option value="SIN">Singapore (SIN)</option>
+                        <option value="LHR">London Heathrow (LHR)</option>
+                        <option value="JFK">New York JFK (JFK)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>To:</label>
+                    <select id="destination" name="destination">
+                        <option value="LHR">London Heathrow (LHR)</option>
+                        <option value="SIN">Singapore (SIN)</option>
+                        <option value="JFK">New York JFK (JFK)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Departure:</label>
+                    <input type="date" id="departure-date" name="departure-date">
+                </div>
+                <div class="form-group">
+                    <label>Return:</label>
+                    <input type="date" id="return-date" name="return-date">
+                </div>
+                <div class="form-group">
+                    <label>Cabin Class:</label>
+                    <select id="cabin-class" name="cabin-class">
+                        <option value="Economy">Economy</option>
+                        <option value="Business">Business</option>
+                        <option value="First">First</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Passengers:</label>
+                    <select id="passengers" name="passengers">
+                        <option value="1">1 Adult</option>
+                        <option value="2">2 Adults</option>
+                        <option value="3">3 Adults</option>
+                    </select>
+                </div>
+                <button type="button" id="search-flights" onclick="showFlightResults()">Search Flights</button>
+            </form>
+        </div>
+
+        <!-- Flight Results Section -->
+        <div class="section" id="flight-results" style="display: none;">
+            <h2>Flight Results</h2>
+            <div class="flight-result">
+                <h3>Outbound Flight - SQ321</h3>
+                <p>Singapore (SIN) → London Heathrow (LHR)</p>
+                <p>Departure: 23:55 | Arrival: 06:15+1</p>
+                <p>Price: 25,000 KrisFlyer miles + $150</p>
+                <button onclick="selectFlight('outbound')">Select</button>
+            </div>
+            <div class="flight-result">
+                <h3>Return Flight - SQ322</h3>
+                <p>London Heathrow (LHR) → Singapore (SIN)</p>
+                <p>Departure: 13:45 | Arrival: 08:25+1</p>
+                <p>Price: 25,000 KrisFlyer miles + $150</p>
+                <button onclick="selectFlight('return')">Select</button>
+            </div>
+            <button id="continue-to-passenger-details" onclick="showPassengerDetails()" style="display: none;">Continue to Passenger Details</button>
+        </div>
+
+        <!-- Passenger Details Section -->
+        <div class="section" id="passenger-details" style="display: none;">
+            <h2>Passenger Details</h2>
+            <form id="passenger-form">
+                <div class="form-group">
+                    <label>First Name:</label>
+                    <input type="text" id="first-name" name="first-name" placeholder="John">
+                </div>
+                <div class="form-group">
+                    <label>Last Name:</label>
+                    <input type="text" id="last-name" name="last-name" placeholder="Doe">
+                </div>
+                <div class="form-group">
+                    <label>Email:</label>
+                    <input type="email" id="email" name="email" placeholder="john.doe@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Phone:</label>
+                    <input type="tel" id="phone" name="phone" placeholder="+65 9123 4567">
+                </div>
+                <div class="form-group">
+                    <label>KrisFlyer Number:</label>
+                    <input type="text" id="krisflyer-number" name="krisflyer-number" placeholder="123456789">
+                </div>
+                <button type="button" onclick="showSeatSelection()">Continue to Seat Selection</button>
+            </form>
+        </div>
+
+        <!-- Seat Selection Section -->
+        <div class="section" id="seat-selection" style="display: none;">
+            <h2>Seat Selection</h2>
+            <h3>Outbound Flight - SQ321</h3>
+            <div id="seat-map">
+                <div>Row 1: 
+                    <span class="seat available" onclick="selectSeat(this)">1A</span>
+                    <span class="seat available" onclick="selectSeat(this)">1B</span>
+                    <span class="seat available" onclick="selectSeat(this)">1C</span>
+                    <span class="seat available" onclick="selectSeat(this)">1D</span>
+                </div>
+                <div>Row 2: 
+                    <span class="seat available" onclick="selectSeat(this)">2A</span>
+                    <span class="seat available" onclick="selectSeat(this)">2B</span>
+                    <span class="seat available" onclick="selectSeat(this)">2C</span>
+                    <span class="seat available" onclick="selectSeat(this)">2D</span>
+                </div>
+            </div>
+            <button id="continue-to-meals" onclick="showMealSelection()" style="display: none;">Continue to Meal Selection</button>
+        </div>
+
+        <!-- Meal Selection Section -->
+        <div class="section" id="meal-selection" style="display: none;">
+            <h2>Meal Selection</h2>
+            <div class="meal-option" onclick="selectMeal(this)">
+                <h4>Chicken Rice</h4>
+                <p>Traditional Singapore dish</p>
+            </div>
+            <div class="meal-option" onclick="selectMeal(this)">
+                <h4>Beef Rendang</h4>
+                <p>Spicy Malaysian curry</p>
+            </div>
+            <div class="meal-option" onclick="selectMeal(this)">
+                <h4>Vegetarian Option</h4>
+                <p>Fresh vegetables and tofu</p>
+            </div>
+            <button id="continue-to-payment" onclick="showPayment()" style="display: none;">Continue to Payment</button>
+        </div>
+
+        <!-- Payment Section -->
+        <div class="section" id="payment-section" style="display: none;">
+            <h2>Payment Details</h2>
+            <form id="payment-form">
+                <div class="form-group">
+                    <label>Card Number:</label>
+                    <input type="text" id="card-number" name="card-number" placeholder="4111111111111111">
+                </div>
+                <div class="form-group">
+                    <label>Cardholder Name:</label>
+                    <input type="text" id="card-name" name="card-name" placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label>Expiry Month:</label>
+                    <select id="expiry-month" name="expiry-month">
+                        <option value="01">01</option>
+                        <option value="12">12</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Expiry Year:</label>
+                    <select id="expiry-year" name="expiry-year">
+                        <option value="2025">2025</option>
+                        <option value="2026">2026</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>CVV:</label>
+                    <input type="text" id="cvv" name="cvv" placeholder="123">
+                </div>
+                <button type="button" onclick="processPayment()">Complete Booking</button>
+            </form>
+        </div>
+
+        <!-- Confirmation Section -->
+        <div class="section" id="confirmation-section" style="display: none;">
+            <h2>Booking Confirmation</h2>
+            <div id="confirmation-details">
+                <h3>Booking Confirmed!</h3>
+                <p><strong>Confirmation Number:</strong> <span id="confirmation-number">SQ123456789</span></p>
+                <p><strong>Flight:</strong> SQ321 Singapore → London Heathrow</p>
+                <p><strong>Date:</strong> <span id="flight-date"></span></p>
+                <p><strong>Passenger:</strong> <span id="passenger-name"></span></p>
+                <p><strong>Seat:</strong> <span id="selected-seat"></span></p>
+                <p><strong>Meal:</strong> <span id="selected-meal"></span></p>
+                <p>A confirmation email has been sent to your email address.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedFlights = { outbound: false, return: false };
+        let selectedSeat = null;
+        let selectedMeal = null;
+
+        function showFlightResults() {
+            document.getElementById('flight-results').style.display = 'block';
+        }
+
+        function selectFlight(type) {
+            selectedFlights[type] = true;
+            if (selectedFlights.outbound && selectedFlights.return) {
+                document.getElementById('continue-to-passenger-details').style.display = 'block';
+            }
+        }
+
+        function showPassengerDetails() {
+            document.getElementById('passenger-details').style.display = 'block';
+        }
+
+        function showSeatSelection() {
+            document.getElementById('seat-selection').style.display = 'block';
+        }
+
+        function selectSeat(seatElement) {
+            if (selectedSeat) {
+                selectedSeat.classList.remove('selected');
+            }
+            seatElement.classList.add('selected');
+            selectedSeat = seatElement;
+            document.getElementById('continue-to-meals').style.display = 'block';
+        }
+
+        function showMealSelection() {
+            document.getElementById('meal-selection').style.display = 'block';
+        }
+
+        function selectMeal(mealElement) {
+            if (selectedMeal) {
+                selectedMeal.style.border = '1px solid #ccc';
+            }
+            mealElement.style.border = '3px solid #003366';
+            selectedMeal = mealElement;
+            document.getElementById('continue-to-payment').style.display = 'block';
+        }
+
+        function showPayment() {
+            document.getElementById('payment-section').style.display = 'block';
+        }
+
+        function processPayment() {
+            // Populate confirmation details
+            document.getElementById('flight-date').textContent = document.getElementById('departure-date').value;
+            document.getElementById('passenger-name').textContent = 
+                document.getElementById('first-name').value + ' ' + document.getElementById('last-name').value;
+            document.getElementById('selected-seat').textContent = selectedSeat ? selectedSeat.textContent : 'Not selected';
+            document.getElementById('selected-meal').textContent = selectedMeal ? selectedMeal.querySelector('h4').textContent : 'Not selected';
+            
+            document.getElementById('confirmation-section').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
